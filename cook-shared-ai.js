@@ -275,6 +275,19 @@ async function askAI(names,cfg,signal){
   if(!Array.isArray(recipes)||!recipes.length||recipes.some(r=>typeof r.name!=='string'||!['uses','extra','steps'].every(k=>Array.isArray(r[k])&&r[k].every(v=>typeof v==='string'))))throw Error('菜谱格式无效');
   return recipes.slice(0,3);
 }
+async function askBuiltIn(names,signal){
+  if(names.length>12)throw Error('内置 Gemini 每次最多使用 12 样食材');
+  const response=await fetch('https://cook-lab-recipe-api.extraordinarycicada32.chatgpt.site/recipe',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({ingredients:names}),signal,
+  });
+  if(response.status===429)throw Error('共享 Gemini 暂时达到用量上限');
+  if(response.status===400)throw Error('请使用简短的食材名称');
+  if(!response.ok)throw Error('内置 Gemini 暂时不可用');
+  const data=await response.json();
+  if(!Array.isArray(data.recipes)||!data.recipes.length)throw Error('内置 Gemini 没有返回菜谱');
+  return data.recipes;
+}
 function showRecipes(recipes,note){
   dishRegion.replaceChildren(make('p',note,'source'));
   for(const recipe of recipes){
@@ -294,12 +307,12 @@ $('cook').onclick=async()=>{
   const names=[...picked],cfg=read(configKey,{});
   dishRegion.replaceChildren(make('p','正在搭配今晚的菜单…'));
   results.showModal();
-  if(!cfg.url||!cfg.model){showRecipes(localRecipes(names),'内置家常菜谱');return;}
+  const custom=Boolean(cfg.url&&cfg.model);
   const active=request=new AbortController();
   const timeout=setTimeout(()=>active.abort(),40000);
   try{
-    const recipes=await askAI(names,cfg,active.signal);
-    if(request===active)showRecipes(recipes,'AI 菜谱');
+    const recipes=custom ? await askAI(names,cfg,active.signal) : await askBuiltIn(names,active.signal);
+    if(request===active)showRecipes(recipes,custom?'自定义 AI 菜谱':'Gemini 3.5 Flash-Lite · AI 菜谱');
   }catch(error){
     const reason=active.signal.aborted?'AI 响应超时（40 秒）':error instanceof TypeError?'浏览器未能连到 AI 服务':error.message;
     if(request===active)showRecipes(localRecipes(names),reason+'。已切换到内置菜谱。');

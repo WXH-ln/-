@@ -1,5 +1,5 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="拖一拖、摇一摇，用手头的食材搭配今晚的饭。"><title>今晚开锅 / Cook Lab</title><link rel="stylesheet" href="kitchen.css"><script src="recipe-book.js" defer></script><script src="cook-physics.js" defer></script></head>
-<body><header><a class="brand" href="./"><span aria-hidden="true">✳</span> COOK LAB</a><button class="quiet" id="settings">AI 设置</button></header>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="拖一拖、摇一摇，用手头的食材搭配今晚的饭。"><title>今晚开锅 / Cook Lab</title><link rel="stylesheet" href="kitchen-shared-ai.css"><script src="recipe-book.js" defer></script><script src="cook-shared-ai.js" defer></script></head>
+<body><header><a class="brand" href="./"><span aria-hidden="true">✳</span> COOK LAB</a><div class="header-actions"><span class="model-badge">已内置 <b>Gemini 3.5 Flash-Lite</b></span><button class="quiet" id="settings">AI 设置</button></div></header>
 <main>
 <div class="intro"><div><h1>今晚<span>开锅</span><b>!</b></h1><p>手上有什么，今晚就做什么。</p></div><button id="shake" class="shake"><span aria-hidden="true">⤨</span> 摇一摇</button></div>
 <div class="workspace">
@@ -10,6 +10,6 @@
 <div class="basket-actions"><button id="clear" class="quiet" disabled>清空</button><button id="cook" disabled>生成菜谱 <span aria-hidden="true">✷</span></button></div></section>
 </div><p id="status" role="status" class="sr-only"></p>
 </main>
-<dialog id="preferences"><form id="config"><div class="dialog-head"><h2>AI 设置</h2><button type="button" data-close aria-label="关闭设置">×</button></div><p>可选填 OpenAI 兼容接口。留空时使用内置菜谱。</p><label>接口地址<input name="url" type="url" placeholder="https://…/chat/completions"></label><label>模型名称<input name="model"></label><label>API Key<input name="key" type="password" autocomplete="off"></label><div class="dialog-actions"><button type="reset" id="reset-config">清除配置</button><button type="submit">保存设置</button></div></form></dialog>
+<dialog id="preferences"><form id="config"><div class="dialog-head"><h2>AI 设置</h2><button type="button" data-close aria-label="关闭设置">×</button></div><p>默认使用内置 Gemini 3.5 Flash-Lite。你也可以填写自己的 OpenAI 兼容接口，菜谱生成时会优先使用该配置。</p><label>接口地址<input name="url" type="url" placeholder="https://…/chat/completions"></label><label>模型名称<input name="model"></label><label>API Key<input name="key" type="password" autocomplete="off"></label><div class="dialog-actions"><button type="reset" id="reset-config">清除配置</button><button type="submit">保存设置</button></div></form></dialog>
 <dialog id="results"><div class="dialog-head"><h2>今晚菜单</h2><button type="button" data-close aria-label="关闭菜谱">×</button></div><div id="recipes" aria-live="polite"></div><button type="button" data-close class="back">返回菜篮</button></dialog>
 </body></html>
