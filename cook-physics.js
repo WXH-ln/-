@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id);
 const arena=$('arena'), basket=$('basket'), status=$('status');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const items=new Map(), picked=new Set();
-let size=65, width=0, height=0, raf=0, lastTick=0, gesture, tilt=0, motionEnabled=false;
+let size=65, width=0, height=0, raf=0, lastTick=0, quietFrames=0, gesture, tilt=0, motionEnabled=false;
 const stateKey='cook-lab-basket';
 function read(key,fallback){
   try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}
@@ -46,34 +46,71 @@ function spawn(name,drop=true){
   if(reduced.matches) layoutStill();
   wake();
 }
+function constrain(item){
+  const right=Math.max(0,width-size), floor=height-size-4;
+  if(item.x<0){item.x=0;if(item.vx<0)item.vx*=-.48;}
+  if(item.x>right){item.x=right;if(item.vx>0)item.vx*=-.48;}
+  if(item.y>floor){
+    item.y=floor;
+    if(item.vy>0)item.vy=item.vy<1.7?0:-item.vy*.34;
+    item.vx*=.85;
+  }
+}
+function collide(a,b){
+  const dx=b.x-a.x,dy=b.y-a.y;
+  const squared=dx*dx+dy*dy;
+  if(squared>=size*size)return;
+  const distance=Math.sqrt(squared);
+  const x=distance>.001?dx/distance:1;
+  const y=distance>.001?dy/distance:0;
+  const shift=(size-distance)*.5;
+  a.x-=x*shift;a.y-=y*shift;
+  b.x+=x*shift;b.y+=y*shift;
+  const speed=(a.vx-b.vx)*x+(a.vy-b.vy)*y;
+  if(speed>0){
+    const impulse=speed*(speed>2?.63:.5);
+    a.vx-=impulse*x;a.vy-=impulse*y;
+    b.vx+=impulse*x;b.vy+=impulse*y;
+  }
+}
 function tick(now){
   raf=0;
-  const dt=Math.min(1.8,(now-lastTick)/16.67||1);lastTick=now;
-  const list=[...items.values()];
-  for(const item of list){
-    item.vx=(item.vx+tilt*.15*dt)*.988;
-    item.vy=(item.vy+.62*dt)*.995;
-    item.x+=item.vx*dt;item.y+=item.vy*dt;
-    if(item.x<0||item.x>width-size){item.x=Math.max(0,Math.min(width-size,item.x));item.vx*=-.56;}
-    if(item.y>height-size-4){item.y=height-size-4;item.vy*=-.32;item.vx*=.89;}
+  const dt=Math.max(.1,Math.min(1.8,lastTick?(now-lastTick)/16.67:1));
+  lastTick=now;
+  const list=[...items.values()].filter(item=>!item.held);
+  const previous=list.map(({x,y})=>[x,y]);
+  const step=dt/2;
+  for(let substep=0;substep<2;substep++){
+    for(const item of list){
+      item.vx=(item.vx+tilt*.15*step)*.994;
+      item.vy=(item.vy+.72*step)*.998;
+      item.x+=item.vx*step;item.y+=item.vy*step;
+      constrain(item);
+    }
+    for(let pass=0;pass<5;pass++){
+      for(let i=0;i<list.length;i++){
+        for(let j=i+1;j<list.length;j++)collide(list[i],list[j]);
+      }
+      for(const item of list)constrain(item);
+    }
   }
   let moving=false;
-  for(let i=0;i<list.length;i++){
-    const a=list[i];
-    for(let j=i+1;j<list.length;j++){
-      const b=list[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
-      if(d<.1||d>size)continue;
-      const shift=(size-d)*.49,x=dx/d,y=dy/d;
-      a.x-=x*shift;b.x+=x*shift;a.y-=y*shift;b.y+=y*shift;
-      const v=(a.vx-b.vx)*x+(a.vy-b.vy)*y;
-      if(v>0){a.vx-=v*x*.65;a.vy-=v*y*.65;b.vx+=v*x*.65;b.vy+=v*y*.65;}
-    }
-    moving ||= a.y<height-size-7 || Math.abs(a.vx)>.2 || Math.abs(a.vy)>.8;
-    draw(a);
+  for(const [index,item] of list.entries()){
+    const [x,y]=previous[index];
+    moving ||= Math.abs(item.x-x)+Math.abs(item.y-y)>.19 ||
+      Math.abs(item.vx)+Math.abs(item.vy)>.8;
+    draw(item);
   }
-  if((moving||Math.abs(tilt)>.1) && !document.hidden)wake();
+  quietFrames=moving||Math.abs(tilt)>.1?0:quietFrames+1;
+  if(quietFrames<9&&!document.hidden)raf=requestAnimationFrame(tick);
+  else lastTick=0;
 }
-function wake(){if(!raf&&!reduced.matches&&!document.hidden)raf=requestAnimationFrame(tick);}
+function wake(explicit=false){
+  if(!raf&&(!reduced.matches||explicit===true)&&!document.hidden){
+    quietFrames=0;lastTick=0;
+    raf=requestAnimationFrame(tick);
+  }
+}
 function collect(item){
   if(!items.delete(item.name))return;
   const focused=document.activeElement===item.el;
@@ -110,7 +147,9 @@ function startDrag(event,item){
     if(!ghost){
       ghost=item.el.cloneNode(true);ghost.removeAttribute('aria-label');ghost.setAttribute('aria-hidden','true');
       ghost.tabIndex=-1;ghost.classList.add('dragging');ghost.style.setProperty('--coin',size+'px');
-      item.el.style.opacity='.24';document.body.append(ghost);
+      item.held=true;
+      item.el.style.opacity='0';document.body.append(ghost);
+      wake();
     }
     ghost.style.transform='translate('+(e.clientX-size/2)+'px,'+(e.clientY-size/2)+'px)';
     if(e.clientY>innerHeight-50)window.scrollBy(0,13);
@@ -119,13 +158,21 @@ function startDrag(event,item){
   function end(e){
     if(e.pointerId!==pointer)return;
     const dragged=Boolean(ghost), dropped=dragged&&e.type==='pointerup'&&insideBasket(e);
-    ghost?.remove();item.el.style.opacity='';basket.classList.remove('hot');
+    ghost?.remove();item.el.style.opacity='';item.held=false;basket.classList.remove('hot');
     gesture=null;
     item.suppressClick=dragged;
     item.el.removeEventListener('pointermove',move);
     item.el.removeEventListener('pointerup',end);
     item.el.removeEventListener('pointercancel',end);
     if(dropped)collect(item);
+    else if(dragged&&e.type==='pointerup'){
+      const box=arena.getBoundingClientRect();
+      item.x=Math.max(0,Math.min(width-size,e.clientX-box.left-size/2));
+      const releaseY=e.clientY-box.top-size/2;
+      item.y=releaseY>height-size?-size:Math.max(-size,releaseY);
+      item.vx=0;item.vy=0;
+      draw(item);wake(true);
+    } else if(dragged)wake(true);
     setTimeout(()=>{item.suppressClick=false;},0);
   }
   item.el.addEventListener('pointermove',move);
@@ -137,12 +184,12 @@ function insideBasket(e){
   return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
 }
 function shake(){
-  if(reduced.matches){
-    if(items.size>1){const first=items.entries().next().value;items.delete(first[0]);items.set(...first);layoutStill();}
-  }else{
-    for(const item of items.values()){item.vx+=(Math.random()-.5)*19;item.vy-=7+Math.random()*16;}
-    wake();
+  for(const item of items.values()){
+    if(item.held)continue;
+    item.vx+=(Math.random()-.5)*19;
+    item.vy-=7+Math.random()*16;
   }
+  wake(true);
   announce('食材已打乱');
 }
 async function enableMotion(){

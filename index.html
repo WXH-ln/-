@@ -1,10 +1,10 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="拖一拖、摇一摇，用手头的食材搭配今晚的饭。"><title>今晚开锅 / Cook Lab</title><link rel="stylesheet" href="kitchen.css"><script src="recipe-book.js" defer></script><script src="cook-gemini.js" defer></script></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="拖一拖、摇一摇，用手头的食材搭配今晚的饭。"><title>今晚开锅 / Cook Lab</title><link rel="stylesheet" href="kitchen.css"><script src="recipe-book.js" defer></script><script src="cook-physics.js" defer></script></head>
 <body><header><a class="brand" href="./"><span aria-hidden="true">✳</span> COOK LAB</a><button class="quiet" id="settings">AI 设置</button></header>
 <main>
 <div class="intro"><div><h1>今晚<span>开锅</span><b>!</b></h1><p>手上有什么，今晚就做什么。</p></div><button id="shake" class="shake"><span aria-hidden="true">⤨</span> 摇一摇</button></div>
 <div class="workspace">
 <section class="pantry" aria-labelledby="pantry-title"><div class="panel-head"><h2 id="pantry-title">食材实验台</h2><form id="ingredient-form"><input id="ingredient" aria-label="食材名称" placeholder="输入食材" maxlength="16" required><button aria-label="添加食材" type="submit">＋</button></form></div>
-<div class="arena" id="arena"></div><div class="panel-foot">点击或拖入菜篮 <span id="available"></span></div></section>
+<div class="arena" id="arena"></div><div class="panel-foot">点击加菜 · 拖高松手可抛落 <span id="available"></span></div></section>
 <section class="basket" id="basket" aria-labelledby="basket-title"><div class="panel-head"><h2 id="basket-title">我的菜篮</h2><span id="count">0 样</span></div>
 <div class="basket-inner"><div class="empty" id="empty"><div class="pot" aria-hidden="true"><span>✦</span><b></b></div><p>把食材放进来</p><span>从实验台挑几样开始</span></div><div class="picked" id="picked"></div></div>
 <div class="basket-actions"><button id="clear" class="quiet" disabled>清空</button><button id="cook" disabled>生成菜谱 <span aria-hidden="true">✷</span></button></div></section>
