@@ -293,12 +293,17 @@ function showRecipes(recipes,note){
   dishRegion.replaceChildren(make('p',note,'source'));
   for(const recipe of recipes){
     const card=make('article','','recipe');
-    card.append(make('h3',recipe.name),make('p',recipe.time));
-    if(recipe.uses.length)card.append(make('p','篮中食材 · '+recipe.uses.join('、')));
-    if(recipe.extra.length)card.append(make('p','还需准备 · '+recipe.extra.join('、')));
+    const heading=make('div','','recipe-heading');
+    heading.append(make('h3',recipe.name));
+    if(recipe.time)heading.append(make('p',recipe.time));
+    const instructions=make('div','','recipe-instructions');
+    if(recipe.uses.length)instructions.append(make('p','篮中食材 · '+recipe.uses.join('、')));
+    if(recipe.extra.length)instructions.append(make('p','还需准备 · '+recipe.extra.join('、')));
     const steps=make('ol');
     for(const step of recipe.steps)steps.append(make('li',step));
-    card.append(steps);dishRegion.append(card);
+    instructions.append(steps);
+    card.append(heading,instructions);dishRegion.append(card);
+    addDishPhoto(card,recipe.name);
   }
   if(!recipes.length)dishRegion.append(make('p','内置菜谱暂时没有匹配。试试加入番茄、鸡蛋、土豆、青椒或米饭。'));
 }
