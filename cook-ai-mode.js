@@ -232,13 +232,14 @@ for(const button of document.querySelectorAll('[data-close]'))button.onclick=()=
 $('settings').onclick=()=>{
   const values=read(configKey,{});
   for(const name of ['url','model','key'])config.elements[name].value=values[name]??'';
+  config.elements.mode.value=values.mode==='custom'?'custom':'builtin';
   preferences.showModal();
 };
 $('reset-config').onclick=event=>{event.preventDefault();save(configKey,{});for(const name of ['url','model','key'])config.elements[name].value='';preferences.close();};
 config.onsubmit=event=>{
   event.preventDefault();
   const values=Object.fromEntries(new FormData(config));
-  if(values.url&&!/^https:\/\//i.test(values.url)){
+  if(values.mode==='custom'&&values.url&&!/^https:\/\//i.test(values.url)){
     config.elements.url.setCustomValidity('请输入 HTTPS 接口地址');
     config.elements.url.reportValidity();return;
   }
@@ -307,7 +308,7 @@ $('cook').onclick=async()=>{
   const names=[...picked],cfg=read(configKey,{});
   dishRegion.replaceChildren(make('p','正在搭配今晚的菜单…'));
   results.showModal();
-  const custom=Boolean(cfg.url&&cfg.model);
+  const custom=cfg.mode==='custom'&&Boolean(cfg.url&&cfg.model);
   const active=request=new AbortController();
   const timeout=setTimeout(()=>active.abort(),40000);
   try{

@@ -8,7 +8,7 @@
 
 网站默认使用内置 Gemini 3.5 Flash-Lite。共享 AI 通过独立后端调用，每 IP 每小时最多 6 次、全站滚动 24 小时最多 60 次。达到上限或调用失败时，自动显示内置家常菜谱。
 
-如需使用个人接口，在「AI 设置」填写以下配置（以 Gemini 为例）：
+如需使用个人接口，在「AI 设置」选择「自定义接口」，再填写以下配置（以 Gemini 为例）：
 
 - 接口地址：`https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`
 - 模型：`gemini-3.5-flash-lite`
