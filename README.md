@@ -1,17 +1,19 @@
-# 🧺 摇一摇 · 今天做什么菜
+# 今晚开锅 · Cook Lab
 
-拖食材进菜篮子，摇一摇手机，AI 帮你想家常菜谱。纯静态网页，只有一个 `index.html`。
+拖动或点击食材加入菜篮，摇一摇打散食材，再根据手头的食材生成菜谱。菜篮保存在当前浏览器。
 
-## 发布到 GitHub Pages
-1. 在 GitHub 新建一个公开仓库（如 `what-to-cook`）。
-2. 上传 `index.html` 和本文件。
-3. 仓库 **Settings → Pages**，Source 选 `Deploy from a branch`，分支选 `main`、目录选 `/ (root)`，保存。
-4. 等一两分钟，访问 `https://你的用户名.github.io/what-to-cook/`。
+[打开 GitHub Pages](https://wxh-ln.github.io/-/)
 
-> 陀螺仪需要 **HTTPS**，GitHub Pages 默认就是，手机用该网址打开即可。
+## AI 设置
 
-## AI 说明
-- 默认调用免费的 Pollinations 接口（无需 Key）。
-- 访客可在页面左上角 **⚙️ AI 设置** 里换成任何 OpenAI 兼容接口（DeepSeek、通义千问、OpenAI 等），Key 只存在访客自己的浏览器里。
-- AI 连不上时，会自动使用内置的几道家常菜谱兜底。
-- 想改默认接口，修改 `index.html` 里的 `CFG_DEF`。**不要把你自己的 Key 写进去**，公开仓库里任何人都能看到。
+内置菜谱无需配置。要使用 Gemini，在网页右上角打开「AI 设置」，填写：
+
+- 接口地址：`https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`
+- 模型：`gemini-3.5-flash-lite`
+- API Key：从 [Google AI Studio](https://aistudio.google.com/apikey) 获取并填入网页。
+
+密钥仅保存在当前站点的浏览器设置里。GitHub Pages 与 Sites 版本使用不同域名，需要分别设置。其他 OpenAI 兼容服务也可使用自己的接口地址与模型。
+
+## 开发
+
+用静态服务器托管仓库根目录即可。GitHub Pages 从 `main` 分支根目录发布。
